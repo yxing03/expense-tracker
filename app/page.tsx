@@ -54,6 +54,7 @@ export default function Home() {
       return;
     }
     exportToCSV(expenses);
+    alert(`Successfully exported ${expenses.length} expense${expenses.length === 1 ? '' : 's'} to CSV!`);
   };
 
   if (isLoading) {
