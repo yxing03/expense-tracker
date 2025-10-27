@@ -3,17 +3,18 @@
 import { useState, useEffect } from 'react';
 import { Expense } from '@/types/expense';
 import { storage } from '@/lib/storage';
-import { exportToCSV } from '@/lib/utils';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
 import Dashboard from '@/components/Dashboard';
 import ExpenseCharts from '@/components/ExpenseCharts';
-import { Download, Wallet } from 'lucide-react';
+import ExportModal from '@/components/ExportModal';
+import { Download, Wallet, Sparkles } from 'lucide-react';
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   useEffect(() => {
     const loadedExpenses = storage.getExpenses();
@@ -48,12 +49,12 @@ export default function Home() {
     setEditingExpense(null);
   };
 
-  const handleExportCSV = () => {
+  const handleOpenExportModal = () => {
     if (expenses.length === 0) {
       alert('No expenses to export');
       return;
     }
-    exportToCSV(expenses);
+    setIsExportModalOpen(true);
   };
 
   if (isLoading) {
@@ -83,12 +84,12 @@ export default function Home() {
               </div>
             </div>
             <button
-              onClick={handleExportCSV}
+              onClick={handleOpenExportModal}
               disabled={expenses.length === 0}
-              className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg"
             >
-              <Download size={18} />
-              Export CSV
+              <Sparkles size={18} />
+              Advanced Export
             </button>
           </div>
         </div>
@@ -131,6 +132,13 @@ export default function Home() {
           </p>
         </div>
       </footer>
+
+      {/* Export Modal */}
+      <ExportModal
+        expenses={expenses}
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+      />
     </main>
   );
 }
