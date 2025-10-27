@@ -3,17 +3,18 @@
 import { useState, useEffect } from 'react';
 import { Expense } from '@/types/expense';
 import { storage } from '@/lib/storage';
-import { exportToCSV } from '@/lib/utils';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
 import Dashboard from '@/components/Dashboard';
 import ExpenseCharts from '@/components/ExpenseCharts';
-import { Download, Wallet } from 'lucide-react';
+import CloudExportHub from '@/components/CloudExportHub';
+import { Cloud, Wallet } from 'lucide-react';
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCloudHubOpen, setIsCloudHubOpen] = useState(false);
 
   useEffect(() => {
     const loadedExpenses = storage.getExpenses();
@@ -48,12 +49,12 @@ export default function Home() {
     setEditingExpense(null);
   };
 
-  const handleExportCSV = () => {
+  const handleOpenCloudHub = () => {
     if (expenses.length === 0) {
       alert('No expenses to export');
       return;
     }
-    exportToCSV(expenses);
+    setIsCloudHubOpen(true);
   };
 
   if (isLoading) {
@@ -83,12 +84,12 @@ export default function Home() {
               </div>
             </div>
             <button
-              onClick={handleExportCSV}
+              onClick={handleOpenCloudHub}
               disabled={expenses.length === 0}
-              className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 text-white px-6 py-3 rounded-xl hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium"
             >
-              <Download size={18} />
-              Export CSV
+              <Cloud size={20} />
+              Cloud Export Hub
             </button>
           </div>
         </div>
@@ -131,6 +132,13 @@ export default function Home() {
           </p>
         </div>
       </footer>
+
+      {/* Cloud Export Hub */}
+      <CloudExportHub
+        expenses={expenses}
+        isOpen={isCloudHubOpen}
+        onClose={() => setIsCloudHubOpen(false)}
+      />
     </main>
   );
 }
