@@ -3,17 +3,19 @@
 import { useState, useEffect } from 'react';
 import { Expense } from '@/types/expense';
 import { storage } from '@/lib/storage';
-import { exportToCSV } from '@/lib/utils';
+import { exportToCSV, exportToJSON } from '@/lib/utils';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
 import Dashboard from '@/components/Dashboard';
 import ExpenseCharts from '@/components/ExpenseCharts';
-import { Download, Wallet } from 'lucide-react';
+import ExpenseTable from '@/components/ExpenseTable';
+import { Download, Wallet, FileJson, BarChart3, Table2 } from 'lucide-react';
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [analyticsView, setAnalyticsView] = useState<'charts' | 'table'>('charts');
 
   useEffect(() => {
     const loadedExpenses = storage.getExpenses();
@@ -56,6 +58,14 @@ export default function Home() {
     exportToCSV(expenses);
   };
 
+  const handleExportJSON = () => {
+    if (expenses.length === 0) {
+      alert('No expenses to export');
+      return;
+    }
+    exportToJSON(expenses);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -82,14 +92,24 @@ export default function Home() {
                 <p className="text-sm text-gray-600">Manage your personal finances</p>
               </div>
             </div>
-            <button
-              onClick={handleExportCSV}
-              disabled={expenses.length === 0}
-              className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <Download size={18} />
-              Export CSV
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={handleExportCSV}
+                disabled={expenses.length === 0}
+                className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <Download size={18} />
+                Export CSV
+              </button>
+              <button
+                onClick={handleExportJSON}
+                disabled={expenses.length === 0}
+                className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <FileJson size={18} />
+                Export JSON
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -108,10 +128,50 @@ export default function Home() {
           />
         </div>
 
-        {/* Charts */}
+        {/* Spending Analytics */}
         {expenses.length > 0 && (
           <div className="mb-8">
-            <ExpenseCharts expenses={expenses} />
+            {/* Analytics Header with Toggle */}
+            <div className="bg-white rounded-t-lg shadow px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-gray-900">Spending Analytics</h2>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setAnalyticsView('charts')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                      analyticsView === 'charts'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    <BarChart3 size={18} />
+                    Charts
+                  </button>
+                  <button
+                    onClick={() => setAnalyticsView('table')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                      analyticsView === 'table'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    <Table2 size={18} />
+                    Table
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Analytics Content */}
+            <div className="bg-white rounded-b-lg shadow">
+              {analyticsView === 'charts' ? (
+                <div className="p-6">
+                  <ExpenseCharts expenses={expenses} />
+                </div>
+              ) : (
+                <ExpenseTable expenses={expenses} />
+              )}
+            </div>
           </div>
         )}
 

@@ -96,6 +96,35 @@ export function exportToCSV(expenses: Expense[]): void {
   document.body.removeChild(link);
 }
 
+export function exportToJSON(expenses: Expense[]): void {
+  const summary = calculateSummary(expenses);
+
+  const exportData = {
+    exportDate: new Date().toISOString(),
+    totalExpenses: expenses.length,
+    summary: {
+      totalAmount: summary.total,
+      monthlyTotal: summary.monthlyTotal,
+      topCategory: summary.topCategory,
+      categoryBreakdown: summary.categoryBreakdown,
+    },
+    expenses: expenses.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+  };
+
+  const jsonContent = JSON.stringify(exportData, null, 2);
+  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+
+  link.setAttribute('href', url);
+  link.setAttribute('download', `expenses-${format(new Date(), 'yyyy-MM-dd')}.json`);
+  link.style.visibility = 'hidden';
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export const CATEGORY_COLORS: Record<Category, string> = {
   Food: '#10b981',
   Transportation: '#3b82f6',
